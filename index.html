@@ -625,7 +625,8 @@ const INAPP=/Zalo|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|MicroMessenger|; wv\)/
 const BADBR=!!navigator.brave;
 const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
 function noSR(){return !SR||srBroken}
-function brWarnHtml(){return '⚠️ <b>Trình duyệt này không chấm điểm tự động được.</b> '+(IOS?'Em bấm dấu <b>···</b> hoặc biểu tượng chia sẻ ở góc màn hình → chọn <b>Mở bằng Safari</b>':'Em bấm dấu <b>⋮</b> (3 chấm) ở góc trên bên phải → chọn <b>Mở bằng trình duyệt</b>')+' <small style="font-size:.8em;opacity:.85">(Chrome, Edge, Safari, Samsung Browser,...)</small> rồi làm bài nhé.'}
+function brWarnHtml(){const L=' <small style="font-size:.8em;opacity:.85">(Chrome, Edge, Safari, Samsung Browser,...)</small>';
+ return '⚠️ <b>Trình duyệt này không chấm điểm tự động được.</b> '+(INAPP?(IOS?'Em bấm dấu <b>···</b> hoặc biểu tượng chia sẻ ở góc màn hình → chọn <b>Mở bằng Safari</b>':'Em bấm dấu <b>⋮</b> (3 chấm) ở góc trên bên phải → chọn <b>Mở bằng trình duyệt</b>'+L)+' rồi làm bài nhé.':'Em hãy mở link này bằng '+(IOS?'<b>Safari</b>':'<b>Google Chrome</b> hoặc <b>Microsoft Edge</b>')+' rồi làm bài nhé.')}
 function updateBrWarn(){const on=STUDENT||PR()?(INAPP||BADBR||noSR()):false;['brWarn','brWarn2'].forEach(id=>{const e=$(id);if(!e)return;e.hidden=!on;if(on)e.innerHTML=brWarnHtml()})}
 const skipP1=()=>!!load('skipP1',false);
 function updateP1Opt(){const o=$('p1Opt');if(!o)return;o.hidden=!PR();$('pronTip').hidden=!(PR()||STUDENT);o.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p1==='1'===skipP1())))}
