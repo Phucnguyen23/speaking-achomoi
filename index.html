@@ -404,7 +404,7 @@ const SUBJ=R('maths?|mathematics|english|vietnamese|science|music|art|arts|p ?e|
 const TIMEW=R("o ?'?clock|\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|thirty|forty|twenty|half|quarter|a ?m|p ?m");
 const FOOD=R('chips|grapes?|bread|rice|noodles?|chicken|fish|beef|pork|eggs?|cake|cakes|sandwich(es)?|pizza|apples?|bananas?|oranges?|fruit|meat|vegetables?|soup|biscuits?|jam|sweets|candy|ice cream|burgers?|hamburgers?|pho|banh mi|sausages?|salad|cheese|mangoes?');
 const DRINK=R('water|juice|lemonade|milk|tea|coffee|coke|cola|soda|orange juice|apple juice|milk tea|smoothie|yoghurt|yogurt');
-const COUNTRY=R('sydney|canberra|melbourne|london|new york|washington|tokyo|kuala lumpur|ha ?noi|ho chi minh|da nang|from \\w+|america|american|the usa|usa|us|australia|australian|england|english|britain|british|uk|the uk|viet ?nam|vietnamese|japan|malaysia|singapore|thailand|china|korea');
+const COUNTRY=R('brighton|briton|britten|britton|brittany|astralia|merica|sydney|canberra|melbourne|london|new york|washington|tokyo|kuala lumpur|ha ?noi|ho chi minh|da nang|from \\w+|america|american|the usa|usa|us|australia|australian|england|english|britain|british|uk|the uk|viet ?nam|vietnamese|japan|malaysia|singapore|thailand|china|korea');
 const NAT=/\b(vietnamese|american|english|british|australian|japanese|korean|chinese|thai|french|german|canadian|indian|singaporean|malaysian|russian|italian|spanish|filipino|indonesian|laotian|cambodian|\w{4,}(ese|ian|ican))\b/;
 const ING=/\b(?!(?:morning|evening|something|nothing|anything|everything|building|ceiling|spring|string|during|king|ring|thing|wedding)\b)\w{2,}ing\b/;
 const ACT=R('play|plays|watch|watches|read|reads|go|goes|ride|rides|listen|listens|draw|draws|swim|swims|sing|sings|dance|dances|cook|cooks|surf|surfs|collect|collects|water|waters|paint|paints|walk|walks|help|helps|visit|visits|study|studies|learn|learns|clean|cleans|stay|stays|fly|flies|do my homework|do homework');
@@ -445,10 +445,10 @@ const EXAMS={
   Q('can',"Can he draw?",'g4_draw',"No, he can’t.",a=>/\b(yes|no|can|can't|cannot)\b/.test(a),{yn:YN_CAN,...keyed(/\b(no|can't|cannot|can not)\b/,"Theo tranh (dấu ✗): No, he can’t.")}),
   Q('can',"Can she cook?",'g4_cook',"Yes, she can.",a=>/\b(yes|no|can|can't|cannot)\b/.test(a),{yn:YN_CAN,...keyed(/\byes\b|\bcan\b(?!')/,"Theo tranh (dấu ✓): Yes, she can.")}),
   Q('can',"Can she ride a bike?",'g4_fall',"No, she can’t.",a=>/\b(yes|no|can|can't|cannot)\b/.test(a),{yn:YN_CAN,...keyed(/\b(no|can't|cannot|can not)\b/,"Theo tranh (bạn bị ngã): No, she can’t.")}),
-  Q('from',"Where is she from?",'g4_us',"She’s from America.",a=>COUNTRY.test(a),keyed(/america|\busa?\b|united states|new york|washington|san francisco|california|los angeles|golden gate/,"Theo tranh: She’s from America.")),
-  Q('from',"Where is he from?",'g4_au',"He’s from Australia.",a=>COUNTRY.test(a),keyed(/australia|sydney|canberra|melbourne/,"Theo tranh: He’s from Australia.")),
-  Q('from',"Where is she from?",'g4_uk',"She’s from Britain. / She’s from England.",a=>COUNTRY.test(a),keyed(/england|britain|british|english|\buk\b|united kingdom|london|big ben|scotland/,"Theo tranh: She’s from Britain.")),
-  Q('from',"Where is he from?",'g4_vn',"He’s from Viet Nam.",a=>COUNTRY.test(a),keyed(/viet ?nam|ha ?noi|ho chi minh|saigon|sai gon|da nang|hue|an giang|cho moi/,"Theo tranh: He’s from Viet Nam.")),
+  Q('from',"Where is she from?",'g4_us',"She’s from America.",a=>COUNTRY.test(a),keyed(/america|merica|amerika|\busa?\b|united states|new york|washington|san francisco|california|los angeles|golden gate/,"Theo tranh: She’s from America.")),
+  Q('from',"Where is he from?",'g4_au',"He’s from Australia.",a=>COUNTRY.test(a),keyed(/australia|sydney|canberra|melbourne|astralia|ostralia|stralia|austria/,"Theo tranh: He’s from Australia.")),
+  Q('from',"Where is she from?",'g4_uk',"She’s from Britain. / She’s from England.",a=>COUNTRY.test(a),keyed(/england|britain|british|english|\buk\b|united kingdom|london|big ben|scotland|brighton|briton|britten|britton|brittany|bretton|\bbrit|ingland|inglan/,"Theo tranh: She’s from Britain.")),
+  Q('from',"Where is he from?",'g4_vn',"He’s from Viet Nam.",a=>COUNTRY.test(a),keyed(/viet|ha ?noi|ho chi minh|saigon|sai gon|da nang|hue|an giang|cho moi/,"Theo tranh: He’s from Viet Nam.")),
   Q('routine',"What time do you get up?",null,"I get up at six o’clock.",a=>TIMEW.test(a)),
   Q('routine',"What time do you go to school?",null,"I go to school at half past six.",a=>TIMEW.test(a)),
   Q('routine',"What time do you go to bed?",null,"I go to bed at nine o’clock.",a=>TIMEW.test(a)),
@@ -666,7 +666,7 @@ const splitMic=()=>MOBILE&&SR&&!srBroken;
 const isTalk=it=>it.part===1;
 const PR=()=>!!S.practice;
 const nOf=k=>k;
-const corr=o=>(fr(o)??0)>=(isTalk(o)?.75:1);
+const corr=o=>(fr(o)??0)>=(isTalk(o)?.5:1);
 const okCount=()=>T.items.filter(corr).length;
 function ptsOf(it){if(PR())return 1;const g=EXAMS[T.key].grade,p1=S['p'+g],nq=T.items.filter(o=>o.part===2).length;return isTalk(it)?p1:(S['t'+g]-p1)/Math.max(1,nq)}
 const fr=it=>it.mark??it.auto;
@@ -726,6 +726,10 @@ $('marks').onclick=e=>{const b=e.target.closest('button');if(!b)return;setMark(+
 $('talkCard').onclick=e=>{const b=e.target.closest('button[data-topic]');if(!b)return;const it=T.items[T.i];it.item=it.item.choose[+b.dataset.topic];goto(T.i,true)};
 
 /* ================= CHẤM ĐIỂM ================= */
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const STOPW=new Set(['the','and','a','an','is','are','it','its','it\'s','he','she','he\'s','she\'s','i','i\'m','to','in','on','at','of','my','you','your','they','they\'re','we','do','does']);
+function fuzzyOk(ans,a){const words=a.split(' ');return String(ans||'').split(' / ').some(v=>{const key=norm(v).split(' ').filter(w=>w.length>=3&&!STOPW.has(w));if(!key.length)return false;
+ const hit=key.filter(k=>words.some(w=>lev(k,w)<=(k.length<=4?1:2))).length;return hit/key.length>=.6})}
 function gradeQA(item,text){
  const a=norm(text),w=wc(a);
  if(!w)return{lv:0,why:'Không nghe thấy câu trả lời'};
@@ -733,7 +737,9 @@ function gradeQA(item,text){
  const sentence=item.short||(item.yn?item.yn.test(a):((w>=2&&/\b(it's|he's|she's|they're|i'm|we're|it is|he is|she is|they are|i am|we are|i'll|you can|i can|he can|she can|turn|go)\s+\w+/.test(a))||w>=3&&(SUBJECTS.test(a)||/\b(is|are|was|were|likes?|loves?|lives?|did|went|has|have|wants?)\b/.test(a))));
  let fullOk=true;try{if(item.full)fullOk=!!item.full(a)}catch{}
  if(rel&&sentence&&fullOk)return{lv:1,why:'Đúng ý và trả lời thành câu'};
- if(rel&&fullOk&&S.practice)return{lv:1,why:'Đúng ý (lần sau em nói cả câu nhé)'};
+ if(S.practice){
+  if(rel)return{lv:1,why:fullOk?(sentence?'Đúng ý':'Đúng ý (lần sau em nói cả câu nhé)'):'Đúng ý · '+(item.fullHint||'').replace('Theo tranh:','Gợi ý theo tranh:')};
+  if(fuzzyOk(item.ans,a))return{lv:1,why:'Gần giống đáp án mẫu'}}
  if(rel&&sentence)return{lv:.5,why:(item.fullHint||'Chưa đủ ý')};
  if(rel)return{lv:.5,why:item.yn?'Mới trả lời Yes/No, chưa nói cả câu ngắn (VD: '+item.ans.split(' / ')[0]+')':'Đúng ý nhưng chưa nói thành câu hoàn chỉnh'+(item.fullHint&&!fullOk?' · '+item.fullHint:'')};
  return{lv:0,why:'Chưa đúng ý câu hỏi'}}
