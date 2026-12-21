@@ -913,12 +913,11 @@ function finish(){
   <td class="c"><b>${fmt(f*ptsOf(o))}</b></td><td>${o.clip?`<button class="ghost" data-play="${k}">▷</button> <button class="ghost" data-dl="${k}">⬇</button>`:''}</td></tr>`}).join('');
  $('result').hidden=false;$('again').hidden=STUDENT;$('result').classList.toggle('pr',PR());$('result').querySelector('th:nth-child(4)').textContent=PR()?'Kết quả':'Máy chấm';setTimeout(releaseMedia,1500);
  if(PR()){const ok=okCount(),N=T.items.length,top=ok>=Math.min(8,N),mid=!top&&ok>=Math.ceil(N/2);
-  if(noSR()&&!T.items.some(o=>o.heard)){$('resBig').innerHTML=`<div class="praise mid"><div class="big">🎧😊</div><div>${esc(T.name||'Em')} đã làm xong bài luyện tập!</div><div class="msg">Trình duyệt này không chấm tự động được, thầy sẽ nghe bài ghi âm của em. Lần sau em mở link bằng <b>${IOS?'Safari':'Chrome'}</b> để máy chấm ngay nhé!</div></div>`}else
   $('resBig').innerHTML=`<div class="praise ${top?'top':mid?'mid':'low'}"><div class="big">${top?'🏆🌟🎉':mid?'👍😊':'💪🌱'}</div>
    <div>${esc(T.name||'Em')} trả lời đúng <b>${ok}/${N}</b> câu</div>
    <div class="msg">${top?'Xuất sắc! Thầy khen em – em nói tiếng Anh rất giỏi! Hãy tiếp tục phát huy nhé!':mid?'Khá lắm! Em đã làm được hơn một nửa. Luyện thêm vài lần nữa là em sẽ đạt điểm giỏi!':'Không sao đâu em! Mỗi lần luyện là một lần tiến bộ. Em nghe lại câu hỏi, đọc gợi ý rồi luyện thêm nhé. Cố lên!'}</div></div>`;
   $('resRows').querySelectorAll('tr').forEach((tr,k)=>{const o=T.items[k],c=corr(o);tr.cells[3].innerHTML=o.heard?`<span class="tag ${c?'l2':'l0'}">${c?'✓ Đúng':'✗ Sai'}</span>`:'<span class="hint">—</span>';tr.cells[4].innerHTML=c?'✓':'✗'});
-  $('again').hidden=false;$('again').textContent='↻ Luyện lần nữa (câu mới)';if(top&&!noSR())confetti();
+  $('again').hidden=false;$('again').textContent='↻ Luyện lần nữa (câu mới)';if(top)confetti();
   say(top?'Excellent! You are a star! Well done!':mid?'Good job! Keep practising and you will be even better!':'Don’t give up! Practise more and you will get better!',RUN)}
  else{$('again').textContent='↻ Thi lại';say('Thank you. Goodbye! See you again.',RUN)}
  submitResult(rec)}
@@ -1004,7 +1003,7 @@ $('makeStudent').onclick=()=>{readSettings();
  const cfg={student:true,url:S.url,audio:S.audio,sem:SEM,settings:{...S,url:''},custom,disabled:[...disabled]};
  const html=SRC.replace(/\/\*CFG\*\/[\s\S]*?\/\*CFG\*\//,()=>'/*CFG*/'+JSON.stringify(cfg).replace(/</g,'\\u003c')+'/*CFG*/');
  download(new Blob([html],{type:'text/html'}),'Speaking Test - Hoc sinh - HK'+SEM+'.html');toast('Đã tạo file cho học sinh (học kì '+SEM+')')};
-if(location.protocol==='file:'){const w=document.createElement('div');w.id='fileWarn';w.textContent='Lưu ý: khi mở file trực tiếp trên máy, trình duyệt có thể hỏi quyền micro nhiều lần – bấm "Allow / Cho phép" mỗi lần. Mở qua đường link web (https) thì chỉ hỏi 1 lần.';$('homeTools').after(w)}
+if(location.protocol==='file:'&&!STUDENT){const w=document.createElement('div');w.id='fileWarn';w.textContent='Lưu ý: khi mở file trực tiếp trên máy, trình duyệt có thể hỏi quyền micro nhiều lần – bấm "Allow / Cho phép" mỗi lần. Mở qua đường link web (https) thì chỉ hỏi 1 lần.';$('homeTools').after(w)}
 if(STUDENT){$('homeInfo').hidden=true;$('stuName').placeholder='Họ và tên (bắt buộc)'}
 
 /* ================= TRANG ĐẦU ================= */
