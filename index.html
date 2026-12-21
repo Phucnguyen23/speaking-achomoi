@@ -892,7 +892,7 @@ function finish(){
   <td>${o.auto==null?'<span class="hint">—</span>':`<span class="tag ${o.auto>=1?'l2':o.auto>0?'l1':'l0'}">${fmt(o.auto*ptsOf(o))} đ</span>`}${o.mark!=null?' <span class="hint">(GV sửa)</span>':''}</td>
   <td class="c"><b>${fmt(f*ptsOf(o))}</b></td><td>${o.clip?`<button class="ghost" data-play="${k}">▷</button> <button class="ghost" data-dl="${k}">⬇</button>`:''}</td></tr>`}).join('');
  $('result').hidden=false;$('again').hidden=STUDENT;$('result').classList.toggle('pr',PR());$('result').querySelector('th:nth-child(4)').textContent=PR()?'Kết quả':'Máy chấm';setTimeout(releaseMedia,1500);
- if(PR()){const ok=okCount(),N=T.items.length,top=ok>Math.min(8,N-1),mid=!top&&ok>=Math.ceil(N/2);
+ if(PR()){const ok=okCount(),N=T.items.length,top=ok>=Math.min(8,N),mid=!top&&ok>=Math.ceil(N/2);
   $('resBig').innerHTML=`<div class="praise ${top?'top':mid?'mid':'low'}"><div class="big">${top?'🏆🌟🎉':mid?'👍😊':'💪🌱'}</div>
    <div>${esc(T.name||'Em')} trả lời đúng <b>${ok}/${N}</b> câu</div>
    <div class="msg">${top?'Xuất sắc! Thầy khen em – em nói tiếng Anh rất giỏi! Hãy tiếp tục phát huy nhé!':mid?'Khá lắm! Em đã làm được hơn một nửa. Luyện thêm vài lần nữa là em sẽ đạt điểm giỏi!':'Không sao đâu em! Mỗi lần luyện là một lần tiến bộ. Em nghe lại câu hỏi, đọc gợi ý rồi luyện thêm nhé. Cố lên!'}</div></div>`;
