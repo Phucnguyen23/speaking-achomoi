@@ -235,6 +235,9 @@ td.c{text-align:center}
 .tag{white-space:nowrap}
 #mainRow{display:flex;gap:.8cqw}#mainRow #mainBtn{flex:1}#ansBtn{font-size:1.8cqw;border-radius:2cqw;white-space:nowrap}
 @media (orientation:portrait){#mainRow{gap:.6cqw}#ansBtn{font-size:1.7cqw;padding:.9cqw 1.2cqw}}
+.brWarn{background:#fff1d6;color:#8a4b00;border:.2cqw solid #f0a019;border-radius:1.2cqw;padding:.8cqw 1.2cqw;font-size:1.4cqw;line-height:1.4;text-align:center;max-width:70cqw;margin:1cqw auto 0}
+#brWarn2{margin:0;max-width:none;font-size:1.3cqw;padding:.5cqw 1cqw}
+@media (orientation:portrait){.brWarn{max-width:41cqw;font-size:1.7cqw;padding:1.2cqw}#brWarn2{max-width:none;font-size:1.5cqw}}
 </style>
 </head>
 <body>
@@ -259,6 +262,7 @@ td.c{text-align:center}
   <button class="ghost" id="openSet">⚙ Cài đặt</button>
   <button class="ghost" id="fullBtn">⛶ Toàn màn hình</button>
  </div>
+ <div id="brWarn" class="brWarn" hidden></div>
  <div id="homeInfo"></div>
  <div class="credit">Thực hiện: Nguyễn Quang Phúc</div>
 </section>
@@ -273,6 +277,7 @@ td.c{text-align:center}
   <span class="pill" id="clock">00:00</span>
   <button id="fullBtn2" title="Toàn màn hình">⛶</button>
  </div>
+ <div id="brWarn2" class="brWarn" hidden></div>
  <div id="stage">
   <div id="left">
    <div id="picWrap" class="card"><div id="qnum">1</div><div id="partTag"></div><img id="pic" alt=""><div id="talkCard" hidden></div></div>
@@ -607,7 +612,12 @@ function applySettings(){$('schoolName').textContent=S.school;updateHome()}
 let SEM=STUDENT?CONFIG.sem:load('sem',null)??(([7,8,9,10,11,0].includes(new Date().getMonth()))?1:2);
 function gradeOf(cls){const m=String(cls).match(/[45]/);return m?+m[0]:null}
 function examKey(){const g=gradeOf($('stuClass').value);return g?g+'-'+SEM:null}
-function updateHome(){
+const INAPP=/Zalo|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+function noSR(){return !SR||srBroken}
+function brWarnHtml(){return '⚠️ <b>Trình duyệt này không chấm điểm tự động được.</b> '+(IOS?'Em bấm dấu <b>···</b> hoặc biểu tượng chia sẻ ở góc màn hình → chọn <b>Mở bằng Safari</b>':'Em bấm dấu <b>⋮</b> (3 chấm) ở góc trên bên phải → chọn <b>Mở bằng trình duyệt</b> (Chrome)')+' rồi làm bài nhé.'}
+function updateBrWarn(){const on=STUDENT||PR()?(INAPP||noSR()):false;['brWarn','brWarn2'].forEach(id=>{const e=$(id);if(!e)return;e.hidden=!on;if(on)e.innerHTML=brWarnHtml()})}
+function updateHome(){updateBrWarn();
  document.querySelectorAll('#semBox button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sem===SEM));
  const k=examKey();
  $('startBtn').firstChild.textContent=PR()?'▶ Bắt đầu luyện tập':'▶ Bắt đầu kiểm tra';if(k){const g=+k[0];$('gradeHint').textContent='→ Đề '+EXAMS[k].title;$('startInfo').textContent=PR()?'Luyện tập '+S.pn+' câu hỏi bốc ngẫu nhiên':'Part 1 ('+fmt(S['p'+g])+' đ) + Part 2: '+S['n'+g]+' câu bốc thăm · tổng '+fmt(S['t'+g])+' điểm'}
@@ -903,11 +913,12 @@ function finish(){
   <td class="c"><b>${fmt(f*ptsOf(o))}</b></td><td>${o.clip?`<button class="ghost" data-play="${k}">▷</button> <button class="ghost" data-dl="${k}">⬇</button>`:''}</td></tr>`}).join('');
  $('result').hidden=false;$('again').hidden=STUDENT;$('result').classList.toggle('pr',PR());$('result').querySelector('th:nth-child(4)').textContent=PR()?'Kết quả':'Máy chấm';setTimeout(releaseMedia,1500);
  if(PR()){const ok=okCount(),N=T.items.length,top=ok>=Math.min(8,N),mid=!top&&ok>=Math.ceil(N/2);
+  if(noSR()&&!T.items.some(o=>o.heard)){$('resBig').innerHTML=`<div class="praise mid"><div class="big">🎧😊</div><div>${esc(T.name||'Em')} đã làm xong bài luyện tập!</div><div class="msg">Trình duyệt này không chấm tự động được, thầy sẽ nghe bài ghi âm của em. Lần sau em mở link bằng <b>${IOS?'Safari':'Chrome'}</b> để máy chấm ngay nhé!</div></div>`}else
   $('resBig').innerHTML=`<div class="praise ${top?'top':mid?'mid':'low'}"><div class="big">${top?'🏆🌟🎉':mid?'👍😊':'💪🌱'}</div>
    <div>${esc(T.name||'Em')} trả lời đúng <b>${ok}/${N}</b> câu</div>
    <div class="msg">${top?'Xuất sắc! Thầy khen em – em nói tiếng Anh rất giỏi! Hãy tiếp tục phát huy nhé!':mid?'Khá lắm! Em đã làm được hơn một nửa. Luyện thêm vài lần nữa là em sẽ đạt điểm giỏi!':'Không sao đâu em! Mỗi lần luyện là một lần tiến bộ. Em nghe lại câu hỏi, đọc gợi ý rồi luyện thêm nhé. Cố lên!'}</div></div>`;
   $('resRows').querySelectorAll('tr').forEach((tr,k)=>{const o=T.items[k],c=corr(o);tr.cells[3].innerHTML=o.heard?`<span class="tag ${c?'l2':'l0'}">${c?'✓ Đúng':'✗ Sai'}</span>`:'<span class="hint">—</span>';tr.cells[4].innerHTML=c?'✓':'✗'});
-  $('again').hidden=false;$('again').textContent='↻ Luyện lần nữa (câu mới)';if(top)confetti();
+  $('again').hidden=false;$('again').textContent='↻ Luyện lần nữa (câu mới)';if(top&&!noSR())confetti();
   say(top?'Excellent! You are a star! Well done!':mid?'Good job! Keep practising and you will be even better!':'Don’t give up! Practise more and you will get better!',RUN)}
  else{$('again').textContent='↻ Thi lại';say('Thank you. Goodbye! See you again.',RUN)}
  submitResult(rec)}
