@@ -733,6 +733,10 @@ function fuzzyOk(ans,a){const words=a.split(' ');return String(ans||'').split(' 
 function gradeQA(item,text){
  const a=norm(text),w=wc(a);
  if(!w)return{lv:0,why:'Không nghe thấy câu trả lời'};
+ {const q=norm(item.q),who=/\b(he|his|him)\b/.test(q)?'he':/\b(she|her)\b/.test(q)?'she':'';
+  if(who&&/\b(i|i'm|i'd|i've|i'll|me|my)\b/.test(a)&&!/\b(he|she|he's|she's|his|her|they|they're)\b/.test(a)){
+   const W=who==='he'?'He':'She',vn=who==='he'?'bạn nam / người nam':'bạn nữ / người nữ',ex=String(item.ans||'').split(' / ')[0];
+   return{lv:0,why:`Câu hỏi nói về ${vn} (${who}), em phải trả lời bằng "${W}", không dùng "I". Ví dụ: ${ex}`}}}
  let rel=false;try{rel=!!item.rel(a)}catch{}
  const sentence=item.short||(item.yn?item.yn.test(a):((w>=2&&/\b(it's|he's|she's|they're|i'm|we're|it is|he is|she is|they are|i am|we are|i'll|you can|i can|he can|she can|turn|go)\s+\w+/.test(a))||w>=3&&(SUBJECTS.test(a)||/\b(is|are|was|were|likes?|loves?|lives?|did|went|has|have|wants?)\b/.test(a))));
  let fullOk=true;try{if(item.full)fullOk=!!item.full(a)}catch{}
