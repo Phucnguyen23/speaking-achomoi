@@ -238,6 +238,13 @@ td.c{text-align:center}
 .brWarn{background:#fff1d6;color:#8a4b00;border:.2cqw solid #f0a019;border-radius:1.2cqw;padding:.8cqw 1.2cqw;font-size:1.4cqw;line-height:1.4;text-align:center;max-width:70cqw;margin:1cqw auto 0}
 #brWarn2{margin:0;max-width:none;font-size:1.3cqw;padding:.5cqw 1cqw}
 @media (orientation:portrait){.brWarn{max-width:41cqw;font-size:1.7cqw;padding:1.2cqw}#brWarn2{max-width:none;font-size:1.5cqw}}
+.seg{display:flex;gap:1cqw;margin-top:1.2cqw}
+.seg button{background:#e1f5ff;color:#0b5a93;box-shadow:0 .25cqw #b5d9ea;font-size:1.4cqw;padding:.7cqw 1.4cqw;display:flex;flex-direction:column;align-items:center;line-height:1.25;border:.25cqw solid transparent}
+.seg button small{font-weight:normal;font-size:1.1cqw;opacity:.85}
+.seg button[aria-pressed=true]{background:#11946f;color:#fff;box-shadow:0 .25cqw #076149;border-color:#ffd93b}
+@media (orientation:portrait){.seg{width:41cqw;gap:1cqw}.seg button{flex:1;font-size:1.6cqw;padding:1cqw .6cqw}.seg button small{font-size:1.35cqw}}
+.pronTip{margin-top:1cqw;background:#e9fbf3;color:#087e50;border:.2cqw solid #11946f;border-radius:1.2cqw;padding:.6cqw 1.2cqw;font-size:1.45cqw;font-weight:bold;text-align:center}
+@media (orientation:portrait){.pronTip{width:41cqw;font-size:1.75cqw;padding:1cqw}}
 </style>
 </head>
 <body>
@@ -256,6 +263,8 @@ td.c{text-align:center}
   <span id="gradeHint"></span>
  </div>
  <button id="startBtn" class="green">▶ Bắt đầu kiểm tra<small id="startInfo"></small></button>
+ <div id="p1Opt" class="seg" hidden><button data-p1="0">📝 Làm đủ 2 phần<small>Giới thiệu + 10 câu</small></button><button data-p1="1">⏩ Bỏ qua phần giới thiệu<small>Chỉ 10 câu hỏi</small></button></div>
+ <div id="pronTip" class="pronTip" hidden>💡 Lưu ý: Em nhớ đọc các phụ âm Tiếng Anh cho đúng.</div>
  <div id="homeTools">
   <button class="ghost" id="openLog">📋 Sổ kết quả</button>
   <button class="ghost" id="openBank">📚 Ngân hàng câu hỏi</button>
@@ -613,16 +622,21 @@ let SEM=STUDENT?CONFIG.sem:load('sem',null)??(([7,8,9,10,11,0].includes(new Date
 function gradeOf(cls){const m=String(cls).match(/[45]/);return m?+m[0]:null}
 function examKey(){const g=gradeOf($('stuClass').value);return g?g+'-'+SEM:null}
 const INAPP=/Zalo|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+const BADBR=!!navigator.brave;
 const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
 function noSR(){return !SR||srBroken}
-function brWarnHtml(){return '⚠️ <b>Trình duyệt này không chấm điểm tự động được.</b> '+(IOS?'Em bấm dấu <b>···</b> hoặc biểu tượng chia sẻ ở góc màn hình → chọn <b>Mở bằng Safari</b>':'Em bấm dấu <b>⋮</b> (3 chấm) ở góc trên bên phải → chọn <b>Mở bằng trình duyệt</b> (Chrome)')+' rồi làm bài nhé.'}
-function updateBrWarn(){const on=STUDENT||PR()?(INAPP||noSR()):false;['brWarn','brWarn2'].forEach(id=>{const e=$(id);if(!e)return;e.hidden=!on;if(on)e.innerHTML=brWarnHtml()})}
-function updateHome(){updateBrWarn();
+function brWarnHtml(){const ok=IOS?'<b>Safari</b>':'<b>Google Chrome</b> hoặc <b>Microsoft Edge</b>';
+ return '⚠️ <b>Trình duyệt này không chấm điểm tự động được.</b> '+(INAPP?(IOS?'Em bấm dấu <b>···</b> hoặc biểu tượng chia sẻ ở góc màn hình → chọn <b>Mở bằng Safari</b>':'Em bấm dấu <b>⋮</b> (3 chấm) ở góc trên bên phải → chọn <b>Mở bằng trình duyệt</b>')+'. Nếu máy mở bằng trình duyệt khác mà vẫn thấy thông báo này, em mở link bằng '+ok+' nhé.':'Em hãy mở link này bằng '+ok+' (Brave và một số trình duyệt khác chưa chấm được).')}
+function updateBrWarn(){const on=STUDENT||PR()?(INAPP||BADBR||noSR()):false;['brWarn','brWarn2'].forEach(id=>{const e=$(id);if(!e)return;e.hidden=!on;if(on)e.innerHTML=brWarnHtml()})}
+const skipP1=()=>!!load('skipP1',false);
+function updateP1Opt(){const o=$('p1Opt');if(!o)return;o.hidden=!PR();$('pronTip').hidden=!(PR()||STUDENT);o.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p1==='1'===skipP1())))}
+function updateHome(){updateBrWarn();updateP1Opt();
  document.querySelectorAll('#semBox button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sem===SEM));
  const k=examKey();
- $('startBtn').firstChild.textContent=PR()?'▶ Bắt đầu luyện tập':'▶ Bắt đầu kiểm tra';if(k){const g=+k[0];$('gradeHint').textContent='→ Đề '+EXAMS[k].title;$('startInfo').textContent=PR()?'Luyện tập '+S.pn+' câu hỏi bốc ngẫu nhiên':'Part 1 ('+fmt(S['p'+g])+' đ) + Part 2: '+S['n'+g]+' câu bốc thăm · tổng '+fmt(S['t'+g])+' điểm'}
+ $('startBtn').firstChild.textContent=PR()?'▶ Bắt đầu luyện tập':'▶ Bắt đầu kiểm tra';if(k){const g=+k[0];$('gradeHint').textContent='→ Đề '+EXAMS[k].title;$('startInfo').textContent=PR()?(skipP1()?'':'Giới thiệu bản thân + ')+S.pn+' câu hỏi bốc ngẫu nhiên':'Part 1 ('+fmt(S['p'+g])+' đ) + Part 2: '+S['n'+g]+' câu bốc thăm · tổng '+fmt(S['t'+g])+' điểm'}
  else{$('gradeHint').textContent=$('stuClass').value.trim()?'Lớp phải bắt đầu bằng 4 hoặc 5':'Nhập lớp để chọn đề (4… hoặc 5…)';$('startInfo').textContent='Đề tự chọn theo khối lớp'}
  $('homeInfo').innerHTML=(SR?'Máy hỗ trợ nhận diện giọng nói ✓ · ':'<b>Trình duyệt này không nhận diện giọng nói</b> (dùng Chrome hoặc Edge để chấm tự động) – vẫn thu âm, giáo viên chấm bằng nút. · ')+'Phím tắt: Space = trả lời/xong, → câu sau, R = đọc lại'}
+$('p1Opt').onclick=e=>{const b=e.target.closest('button[data-p1]');if(!b)return;save('skipP1',b.dataset.p1==='1');updateHome()};
 $('semBox').onclick=e=>{const s=e.target.dataset.sem;if(!s)return;SEM=+s;save('sem',SEM);updateHome()};
 $('stuClass').addEventListener('input',updateHome);
 
@@ -669,13 +683,15 @@ function drawQA(k,n,excludeGroups=[]){
 /* ================= TRẠNG THÁI BÀI THI ================= */
 let T=null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let srBroken=!SR;
+let srBroken=!SR||(BADBR&&!/iPhone|iPad|iPod/i.test(navigator.userAgent));
 const MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 /* Trên điện thoại, micro không dùng chung được cho nhận diện giọng nói và ghi âm: nhường micro cho nhận diện, chỉ quay hình */
 const splitMic=()=>MOBILE&&SR&&!srBroken;
 const isTalk=it=>it.part===1;
 const PR=()=>!!S.practice;
-const nOf=k=>k;
+const qOff=()=>T&&T.items[0]&&isTalk(T.items[0])?0:1;
+const nOf=k=>k+qOff();
+const nQs=()=>T.items.filter(o=>!isTalk(o)).length;
 const corr=o=>(fr(o)??0)>=(isTalk(o)?.5:1);
 const okCount=()=>T.items.filter(corr).length;
 function ptsOf(it){if(PR())return 1;const g=EXAMS[T.key].grade,p1=S['p'+g],nq=T.items.filter(o=>o.part===2).length;return isTalk(it)?p1:(S['t'+g]-p1)/Math.max(1,nq)}
@@ -691,7 +707,7 @@ function startTest(k,reuse){
  const qa=reuse||drawQA(k,PR()?S.pn:S['n'+g]);
  if(!qa.length){toast('Đề này chưa có câu hỏi nào được chọn');return}
  const talk=E.talk.choose?{choose:E.talk.choose}:E.talk;
- T={key:k,items:[newIt(talk,1),...qa.map(x=>newIt(x,2))],i:0,start:Date.now(),end:null,name:$('stuName').value.trim(),cls:$('stuClass').value.trim()};
+ T={key:k,items:[...(PR()&&skipP1()?[]:[newIt(talk,1)]),...qa.map(x=>newIt(x,2))],i:0,start:Date.now(),end:null,name:$('stuName').value.trim(),cls:$('stuClass').value.trim()};
  qa.forEach(x=>usage[x.id]=(usage[x.id]||0)+1);save('usage',usage);
  show('test');unlockAudio();if(navigator.mediaDevices)getMic().catch(()=>{});goto(0,true,true)}
 function show(id){['home','test'].forEach(s=>$(s).hidden=s!==id)}
@@ -700,11 +716,11 @@ function show(id){['home','test'].forEach(s=>$(s).hidden=s!==id)}
 function render(){
  if(!T)return;const it=T.items[T.i],x=it.item,n=T.items.length,E=EXAMS[T.key];
  $('who2').textContent=(T.name||'Học sinh')+(T.cls?' · '+T.cls:'');
- const nb=T.items.filter(o=>o.part===2).length;$('label').textContent=E.title+' · '+(PR()?(isTalk(it)?'Luyện tập · Giới thiệu':'Luyện tập · Câu '+T.i+'/'+(n-1)):isTalk(it)?'Part 1':it.part===3?'Câu gỡ điểm '+(T.i-nb)+'/'+(n-1-nb):'Part 2 · Câu '+T.i+'/'+nb);
+ const nb=T.items.filter(o=>o.part===2).length;$('label').textContent=E.title+' · '+(PR()?(isTalk(it)?'Luyện tập · Giới thiệu':'Luyện tập · Câu '+nOf(T.i)+'/'+nQs()):isTalk(it)?'Part 1':it.part===3?'Câu gỡ điểm '+(T.i-nb)+'/'+(n-1-nb):'Part 2 · Câu '+T.i+'/'+nb);
  $('dots').innerHTML=T.items.map((o,k)=>{const f=fr(o);return `<i data-k="${k}" class="${k===T.i?'cur ':''}${f==null?'':f>=1?'l2':f>0?'l1':'l0'}" title="${lbl(o,k)}"></i>`}).join('');
  $('scoreP').textContent=PR()?'✓ Đúng: '+okCount()+'/'+n:'Điểm: '+fmt(score())+'/'+fmt(totalMax());
  $('qnum').textContent=isTalk(it)?'P1':it.part===3?'+'+(T.i-nb):nOf(T.i);$('qnum').style.fontSize=isTalk(it)||it.part===3?'2cqw':'';
- $('partTag').textContent=PR()?(isTalk(it)?'LUYỆN TẬP · '+(E.talk.kind.startsWith('intro')?'GIỚI THIỆU BẢN THÂN':'TRÌNH BÀY CHỦ ĐỀ'):'LUYỆN TẬP · CÂU '+T.i+'/'+(n-1)):isTalk(it)?'PART 1':it.part===3?'BONUS · CÂU GỠ ĐIỂM':'PART 2 · INTERVIEW';
+ $('partTag').textContent=PR()?(isTalk(it)?'LUYỆN TẬP · '+(E.talk.kind.startsWith('intro')?'GIỚI THIỆU BẢN THÂN':'TRÌNH BÀY CHỦ ĐỀ'):'LUYỆN TẬP · CÂU '+nOf(T.i)+'/'+nQs()):isTalk(it)?'PART 1':it.part===3?'BONUS · CÂU GỠ ĐIỂM':'PART 2 · INTERVIEW';
  const tc=$('talkCard');
  if(isTalk(it)){
   $('pic').hidden=true;tc.hidden=false;
@@ -896,7 +912,7 @@ $('endBtn').onclick=()=>finish();
 setInterval(()=>{if(!T||$('test').hidden)return;const s=Math.floor(((T.end||Date.now())-T.start)/1000);$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},250);
 
 /* ================= KẾT THÚC & LƯU ================= */
-const lbl=(o,k)=>PR()?(isTalk(o)?'Giới thiệu':'Câu '+k):isTalk(o)?'Part 1':o.part===3?'Gỡ '+(k-T.items.filter(x=>x.part===2).length):'Câu '+k;
+const lbl=(o,k)=>PR()?(isTalk(o)?'Giới thiệu':'Câu '+nOf(k)):isTalk(o)?'Part 1':o.part===3?'Gỡ '+(k-T.items.filter(x=>x.part===2).length):'Câu '+k;
 const itemQ=o=>o.item.choose?'Part 1 (chưa chọn chủ đề)':isTalk(o)?'Part 1: '+o.item.q:o.item.q;
 function finish(){
  if(REC){finishRec();setTimeout(finish,2700);return}
