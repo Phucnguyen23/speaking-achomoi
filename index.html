@@ -197,6 +197,32 @@ td.c{text-align:center}
  .bye{font-size:2.6cqw}
  #toast{left:22.7cqw;bottom:4cqw;font-size:1.7cqw;width:max-content;max-width:42cqw;text-align:center}
 }
+
+#q.hidq{color:#8a6d1d;font-style:italic}
+@media (orientation:portrait){
+ #bar{flex-wrap:nowrap;font-size:1.4cqw;padding:.6cqw .8cqw;gap:.6cqw}
+ #who2,#label,#fullBtn2{display:none}
+ #dots{order:0;width:auto;flex:1;justify-content:flex-start}#dots i{width:1.8cqw;height:1.8cqw}
+ #picWrap{padding:.4cqw}
+ #q{min-height:0;padding:.7cqw 1.2cqw;border-radius:1.6cqw;font-size:2cqw!important;line-height:1.2}
+ #q.hidq{font-size:1.7cqw!important}
+ #left{gap:.8cqw}#right{gap:.8cqw}#stage{gap:.8cqw}
+ #timerBox{flex-direction:row;flex-wrap:wrap;align-items:center;padding:.8cqw 1.2cqw;gap:.5cqw 1cqw}
+ #phase{flex:1;font-size:1.6cqw}#secs{font-size:2cqw}
+ #track{order:3;width:100%;height:.9cqw}
+ #mainBtn{font-size:1.9cqw;padding:.9cqw 1.8cqw}
+ #heardBox{max-height:14cqw;min-height:0;padding:.8cqw 1.2cqw;gap:.3cqw}
+ #heardBox .lbl{font-size:1.25cqw}#heard{font-size:1.6cqw;min-height:2cqw}
+ #verdict{font-size:1.4cqw;padding:.4cqw .8cqw}#verdict small{font-size:1.2cqw}
+ #cam,.student #cam{width:9cqw;height:6.75cqw;top:.6cqw;right:.6cqw}
+ #heardBox:has(#cam:not([hidden])){min-height:8.5cqw}
+ #heardBox:has(#cam:not([hidden])) #heard,#heardBox:has(#cam:not([hidden])) .lbl,#heardBox:has(#cam:not([hidden])) #verdict{margin-right:10cqw}
+ #ctl{flex-wrap:nowrap;gap:.6cqw;justify-content:space-between}
+ #ctl button{font-size:0;padding:.9cqw .4cqw;flex:1 1 0;min-width:0;white-space:nowrap;border-radius:1.6cqw}
+ #ctl button::after{content:attr(data-s);font-size:1.45cqw}
+ #ctl #swapBtn{flex:0 0 4cqw}
+ #test{padding:.8cqw;gap:.8cqw}
+}
 </style>
 </head>
 <body>
@@ -257,12 +283,12 @@ td.c{text-align:center}
   </div>
  </div>
  <div id="ctl">
-  <button id="prev" class="ghost">‹ Câu trước</button>
-  <button id="readBtn" class="teal">🔊 Đọc câu hỏi</button>
-  <button id="playBtn" class="teal" disabled>▷ Nghe bài thu</button>
-  <button id="swapBtn" class="ghost" title="Đổi sang câu khác cùng đề">⟳ Đổi câu</button>
-  <button id="endBtn" class="purple">Kết thúc</button>
-  <button id="next">Câu sau ›</button>
+  <button id="prev" class="ghost" data-s="‹ Trước">‹ Câu trước</button>
+  <button id="readBtn" class="teal" data-s="🔊 Câu hỏi">🔊 Đọc câu hỏi</button>
+  <button id="playBtn" class="teal" disabled data-s="▷ Nghe lại">▷ Nghe bài thu</button>
+  <button id="swapBtn" class="ghost" data-s="⟳" title="Đổi sang câu khác cùng đề">⟳ Đổi câu</button>
+  <button id="endBtn" class="purple" data-s="Kết thúc">Kết thúc</button>
+  <button id="next" data-s="Sau ›">Câu sau ›</button>
  </div>
 </section>
 
@@ -318,7 +344,7 @@ td.c{text-align:center}
  <div id="addForm">
   <b>📤 Nhận bài về Google Sheet (học sinh làm ở nhà)</b>
   <div class="row"><label style="width:22cqw">Link Apps Script (…/exec)</label><input id="sUrl" style="width:46cqw" placeholder="https://script.google.com/macros/s/…/exec"></div>
-  <div class="row"><label style="width:22cqw">Gửi kèm</label><label><input type="checkbox" id="sAudio"> File ghi âm / video</label><label><input type="checkbox" id="sVideo"> Quay video bằng camera trước (khoảng 2–3 MB/học sinh)</label><label><input type="checkbox" id="sRetry"> Cho học sinh trả lời lại mỗi câu 1 lần</label></div>
+  <div class="row"><label style="width:22cqw">Gửi kèm</label><label><input type="checkbox" id="sAudio"> File ghi âm / video</label><label><input type="checkbox" id="sVideo"> Quay video bằng camera trước (khoảng 2–3 MB/học sinh)</label><label>Số lần thu âm mỗi câu <input type="number" id="sTries" min="1" max="20" style="width:6cqw"></label><label><input type="checkbox" id="sHideQ"> Ẩn chữ câu hỏi Part 2 đến khi học sinh trả lời xong (luyện nghe)</label></div>
   <div class="btns" style="margin-top:.6cqw"><button class="ghost" id="testSend">📡 Gửi thử</button><button class="green" id="makeStudent">⬇ Tạo file cho học sinh</button></div>
   <p class="hint">File cho học sinh dùng đúng học kì đang chọn ở trang đầu và các cài đặt trên; ẩn đáp án, nút chấm, sổ kết quả, cài đặt. Khi học sinh bấm Hoàn thành, điểm + lời nhận diện + ghi âm được gửi về Google Sheet của thầy cô.</p>
  </div>
@@ -535,11 +561,11 @@ const save=(k,v)=>{try{localStorage.setItem('spk45.'+k,JSON.stringify(v));return
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2800)}
 
 /* ================= CÀI ĐẶT ================= */
-const DEF={school:'Trường Tiểu học A Chợ Mới',t4:2,t5:2.5,p4:1,p5:1,n4:4,n5:5,l4:45,l5:60,think:3,ans:10,rate:.85,autoRead:true,autoRec:true,showSample:true,showLive:true,lang:'en-US',voice:'',url:'',audio:true,retry:true,video:true};
+const DEF={school:'Trường Tiểu học A Chợ Mới',t4:2,t5:2.5,p4:1,p5:1,n4:4,n5:5,l4:45,l5:60,think:3,ans:10,rate:.85,autoRead:true,autoRec:true,showSample:true,showLive:true,lang:'en-US',voice:'',url:'',audio:true,retry:true,video:true,tries:5,hideQ:true};
 let S=STUDENT?{...DEF,...CONFIG.settings,showSample:false}:{...DEF,...load('settings',{})};
 if(!STUDENT&&!load('v3',false)){S.lang='en-US';save('settings',S);save('v3',true)}
-const SF=[['sSchool','school'],['sT4','t4'],['sT5','t5'],['sP4','p4'],['sP5','p5'],['sN4','n4'],['sN5','n5'],['sL4','l4'],['sL5','l5'],['sThink','think'],['sUrl','url'],['sAns','ans'],['sRate','rate'],['sLang','lang'],['sVoice','voice']];
-const SB=[['sAutoRead','autoRead'],['sAutoRec','autoRec'],['sShowSample','showSample'],['sShowLive','showLive'],['sAudio','audio'],['sRetry','retry'],['sVideo','video']];
+const SF=[['sSchool','school'],['sT4','t4'],['sT5','t5'],['sP4','p4'],['sP5','p5'],['sN4','n4'],['sN5','n5'],['sL4','l4'],['sL5','l5'],['sThink','think'],['sUrl','url'],['sAns','ans'],['sRate','rate'],['sLang','lang'],['sVoice','voice'],['sTries','tries']];
+const SB=[['sAutoRead','autoRead'],['sAutoRec','autoRec'],['sShowSample','showSample'],['sShowLive','showLive'],['sAudio','audio'],['sVideo','video'],['sHideQ','hideQ']];
 $('srTest').onclick=async()=>{readSettings();const o=$('srOut');
  if(!SR){o.textContent='Trình duyệt này không có nhận diện giọng nói – dùng Chrome hoặc Edge.';return}
  try{await getMic()}catch{o.textContent='✗ Không mở được micro – kiểm tra quyền micro.';return}
@@ -554,7 +580,7 @@ function openSettings(){if(window.speechSynthesis)pickVoice();SF.forEach(([id,k]
 function readSettings(){
  const num=(v,lo,hi,d)=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
  const n={...S};SF.forEach(([id,k])=>{const v=$(id).value;n[k]=typeof DEF[k]==='number'?num(v,0,500,DEF[k]):(v.trim()||DEF[k])});SB.forEach(([id,k])=>n[k]=$(id).checked);
- ['n4','n5','l4','l5','think','ans'].forEach(k=>n[k]=Math.round(n[k]));n.n4=Math.max(1,n.n4);n.n5=Math.max(1,n.n5);n.ans=Math.max(3,n.ans);n.l4=Math.max(10,n.l4);n.l5=Math.max(10,n.l5);
+ ['n4','n5','l4','l5','think','ans'].forEach(k=>n[k]=Math.round(n[k]));n.n4=Math.max(1,n.n4);n.n5=Math.max(1,n.n5);n.ans=Math.max(3,n.ans);n.tries=Math.min(20,Math.max(1,Math.round(n.tries)));n.l4=Math.max(10,n.l4);n.l5=Math.max(10,n.l5);
  n.p4=Math.min(n.p4,n.t4);n.p5=Math.min(n.p5,n.t5);n.rate=num(n.rate,.5,1.2,.85);
  S=n;$('sRateV').textContent=S.rate+'×';if(window.speechSynthesis)pickVoice();save('settings',S);applySettings();if(T&&!$('test').hidden)render()}
 document.querySelectorAll('#settings input,#settings select').forEach(e=>e.addEventListener('change',readSettings));
@@ -657,10 +683,10 @@ function render(){
  }else{
   tc.hidden=true;const src=picOf(x);$('pic').hidden=!src;if(src){$('pic').src=src;$('pic').alt=''}
   if(!src){tc.hidden=false;tc.innerHTML='<div style="font-size:9cqw">🗣️</div><div class="req">Trả lời trực tiếp</div>'}
-  $('q').textContent=x.q}
+  const hq=STUDENT&&S.hideQ&&!it.shown;$('q').classList.toggle('hidq',hq);$('q').textContent=hq?'🎧 Nghe câu hỏi rồi trả lời':x.q}
  const L=$('q').textContent.length;$('q').style.fontSize=L>60?'2.2cqw':L>45?'2.5cqw':L>30?'2.9cqw':'3.4cqw';
  renderAnswer();
- $('prev').disabled=T.i===0;$('next').textContent=T.i===n-1?'Hoàn thành ✓':'Câu sau ›';
+ $('prev').disabled=T.i===0;$('next').textContent=T.i===n-1?'Hoàn thành ✓':'Câu sau ›';$('next').dataset.s=T.i===n-1?'Nộp bài ✓':'Sau ›';
  $('swapBtn').hidden=isTalk(it);$('swapBtn').disabled=!!(it.heard||it.clip||fr(it)!=null);
  $('playBtn').disabled=!it.clip||!!REC;$('readBtn').disabled=!!x.choose;$('mainBtn').disabled=!!x.choose}
 const LV=it=>isTalk(it)?[1,.75,.5,.25,0]:[1,.5,0];
@@ -754,7 +780,7 @@ async function getMic(){
  return opening}
 function releaseMedia(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('cam').hidden=true;$('cam').srcObject=null}
 async function answer(){
- if(STUDENT&&T.items[T.i].tries>=(S.retry?2:1)){toast('Câu này em đã trả lời rồi – bấm Câu sau ›');return}
+ if(STUDENT&&T.items[T.i].tries>=(S.tries||5)){toast('Em đã thu âm câu này '+(S.tries||5)+' lần rồi – bấm Câu sau ›');return}
  stopAll();const run=RUN,k=T.i;T.items[k].tries=(T.items[k].tries||0)+1;
  setPhase('Đang mở micro…','red');$('mainBtn').disabled=true;
  let s=null;try{s=await getMic()}catch(e){if(run!==RUN)return;$('mainBtn').disabled=false;toast('Không mở được micro – kiểm tra quyền micro của trình duyệt');setIdle();return}
@@ -775,7 +801,7 @@ async function answer(){
  setPhase(isTalk(T.items[k])?'🎙 Học sinh trình bày':'🎙 Học sinh trả lời','red');$('mainBtn').textContent='■ Xong';$('playBtn').disabled=true;
  countdown(ansMs(),run,null,()=>finishRec())}
 function finishRec(silent=false){
- const r=REC;if(!r)return;REC=null;LIVE=false;$('cam').classList.remove('rec');r.stopping=true;cancelAnimationFrame(raf);
+ const r=REC;if(!r)return;if(T.items[r.k]&&!T.items[r.k].shown){T.items[r.k].shown=true;if(T.i===r.k&&!isTalk(T.items[r.k])){$('q').classList.remove('hidq');$('q').textContent=T.items[r.k].item.q;const L=$('q').textContent.length;$('q').style.fontSize=L>60?'2.2cqw':L>45?'2.5cqw':L>30?'2.9cqw':'3.4cqw'}}REC=null;LIVE=false;$('cam').classList.remove('rec');r.stopping=true;cancelAnimationFrame(raf);
  const it=T.items[r.k];
  if(r.mr&&r.mr.state!=='inactive'){r.mr.onstop=()=>{if(!r.parts.length)return;const b=new Blob(r.parts,{type:r.mr.mimeType||'audio/webm'});if(it.clip)URL.revokeObjectURL(it.clip);it.blob=b;it.clip=URL.createObjectURL(b);if(T&&T.items[T.i]===it)render()};try{r.mr.stop()}catch{}}
  if(silent){try{r.rec?.abort()}catch{}return}
@@ -796,7 +822,7 @@ $('mainBtn').onclick=()=>{unlockAudio();
  answer()};
 $('readBtn').onclick=()=>{unlockAudio();ask()};
 $('playBtn').onclick=()=>{const it=T.items[T.i];if(!it.clip)return;if(!player.paused){player.pause();return}stopAll();player.src=it.clip;player.play().catch(()=>toast('Không phát được bản thu'))};
-player.onplay=()=>$('playBtn').textContent='■ Dừng phát';player.onpause=player.onended=()=>$('playBtn').textContent='▷ Nghe bài thu';
+player.onplay=()=>{$('playBtn').textContent='■ Dừng phát';$('playBtn').dataset.s='■ Dừng'};player.onpause=player.onended=()=>{$('playBtn').textContent='▷ Nghe bài thu';$('playBtn').dataset.s='▷ Nghe lại'};
 $('prev').onclick=()=>goto(T.i-1);
 function addBonus(){
  if(T.bonus||REC)return false;T.bonus=true;
