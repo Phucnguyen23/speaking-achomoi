@@ -1007,6 +1007,7 @@ async function submitResult(rec){
  try{await waitClips();
   const send=STUDENT?CONFIG.audio:S.audio;
   const items=await Promise.all(T.items.map(async(o,k)=>({q:rec.items[k].q,heard:o.heard,pts:rec.items[k].pts,mime:o.blob?.type||'',audio:send&&o.blob?await blobB64(o.blob):''})));
+  if(T.items[0]&&!isTalk(T.items[0]))items.unshift({q:'(Bỏ qua phần giới thiệu)',heard:'',pts:'',mime:'',audio:''});
   const payload={v:1,t:rec.t,name:rec.name,cls:rec.cls,exam:rec.label,p1:rec.p1,p2:rec.p2,score:rec.score,max:rec.max,dur:rec.dur,items,ua:navigator.userAgent.slice(0,120)};
   const how=await postJSON(url,payload);
   box('ok',how==='ok'?'✓ Đã nộp bài thành công cho thầy cô!':'✓ Đã gửi bài (chưa nhận được xác nhận – nếu thầy cô báo chưa thấy, em làm lại nhé)');
