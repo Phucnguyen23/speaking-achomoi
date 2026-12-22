@@ -674,8 +674,9 @@ $('bankResetUse').onclick=()=>{usage={};save('usage',usage);renderBank()};
 /* ================= BỐC THĂM PART 2 ================= */
 function drawQA(k,n,excludeGroups=[]){
  const pool=bankOf(k).filter(x=>!disabled.has(x.id)&&!excludeGroups.includes(x.g));
- const groups={};pool.forEach(x=>(groups[x.g]??=[]).push(x));
- const gl=Object.values(groups).map(list=>({list,r:Math.min(...list.map(x=>usage[x.id]||0))+Math.random()*1.8})).sort((a,b)=>a.r-b.r).slice(0,n);
+ const GK=g=>g==='can'||g==='cando'?'can*':g,LESS={'can*':0.7};
+ const groups={};pool.forEach(x=>(groups[GK(x.g)]??=[]).push(x));
+ const gl=Object.entries(groups).map(([g,list])=>({list,r:Math.min(...list.map(x=>usage[x.id]||0))+Math.random()*1.8+(LESS[g]||0)})).sort((a,b)=>a.r-b.r).slice(0,n);
  const pick=gl.map(({list})=>{const m=Math.min(...list.map(x=>usage[x.id]||0));const c=list.filter(x=>(usage[x.id]||0)<=m+1);return c[Math.floor(Math.random()*c.length)]});
  for(let i=pick.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pick[i],pick[j]]=[pick[j],pick[i]]}
  return pick}
@@ -765,6 +766,11 @@ function gradeQA(item,text){
   if(who&&/\b(i|i'm|i'd|i've|i'll|me|my)\b/.test(a)&&!/\b(he|she|he's|she's|his|her|they|they're)\b/.test(a)){
    const W=who==='he'?'He':'She',vn=who==='he'?'bạn nam / người nam':'bạn nữ / người nữ',ex=String(item.ans||'').split(' / ')[0];
    return{lv:0,why:`Câu hỏi nói về ${vn} (${who}), em phải trả lời bằng "${W}", không dùng "I". Ví dụ: ${ex}`}}}
+ if(item.yn&&/^can\b/.test(norm(item.q))){const ex=String(item.ans||'').split(' / ')[0],neg=/\b(can't|cant|cannot|can not)\b/.test(a);
+  if(/^no\b/.test(a)&&!neg&&/\bcan\b/.test(a))return{lv:0,why:`Em nói "No" thì phải nói "can't" (đọc rõ âm /t/ ở cuối). Ví dụ: ${ex}`};
+  if(/^yes\b/.test(a)&&neg)return{lv:0,why:`Em nói "Yes" thì phải nói "can", không nói "can't". Ví dụ: ${ex}`};
+  let ok=true;try{if(item.full)ok=!!item.full(a)}catch{}
+  if(!ok&&/\b(yes|no|can|can't|cant|cannot)\b/.test(a))return{lv:0,why:'Em xem lại tranh nhé. '+(item.fullHint||'')}}
  let rel=false;try{rel=!!item.rel(a)}catch{}
  const sentence=item.short||(item.yn?item.yn.test(a):((w>=2&&/\b(it's|he's|she's|they're|i'm|we're|it is|he is|she is|they are|i am|we are|i'll|you can|i can|he can|she can|turn|go)\s+\w+/.test(a))||w>=3&&(SUBJECTS.test(a)||/\b(is|are|was|were|likes?|loves?|lives?|did|went|has|have|wants?)\b/.test(a))));
  let fullOk=true;try{if(item.full)fullOk=!!item.full(a)}catch{}
