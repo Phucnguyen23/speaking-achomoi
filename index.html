@@ -880,7 +880,9 @@ function finishRec(silent=false){
  setPhase('⏳ Đang chấm…','teal');$('mainBtn').textContent='…';tick(0,1);
  let fin=false;const done=()=>{if(fin)return;fin=true;clearTimeout(g);
   if(!srBroken||r.text())applyHeard(r.k,r.text());
-  if(PR()&&S.autoRead&&r.text()&&T.i===r.k){const ok=corr(T.items[r.k]);setTimeout(()=>{if(!REC)say(ok?'Great job!':'Let’s try again.',RUN)},150)}
+  if(PR()&&r.text()&&T.i===r.k){const ok=corr(T.items[r.k]),run0=RUN;
+   const next=()=>{if(!ok||run0!==RUN||REC||T.i!==r.k||r.k>=T.items.length-1)return;setTimeout(()=>{if(run0===RUN&&!REC&&T.i===r.k)goto(r.k+1)},1200)};
+   if(S.autoRead)setTimeout(()=>{if(!REC)say(ok?'Great job!':'Let’s try again.',run0,next)},150);else next()}
   if(!r.text()&&!srBroken)toast('Máy chưa nghe được giọng nói'+(r.lastErr?' ('+r.lastErr+')':'')+' – em nói to, rõ hơn rồi bấm Trả lời lại');
   if(T.i===r.k){setIdle();renderAnswer()}};
  r.onSr=done;const g=setTimeout(done,2500);
