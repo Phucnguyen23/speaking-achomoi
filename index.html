@@ -240,7 +240,7 @@ td.c{text-align:center}
 @media (orientation:portrait){.brWarn{max-width:41cqw;font-size:1.7cqw;padding:1.2cqw}#brWarn2{max-width:none;font-size:1.5cqw}}
 .seg{display:flex;gap:1cqw;margin-top:1.2cqw}
 .seg button{background:#e1f5ff;color:#0b5a93;box-shadow:0 .25cqw #b5d9ea;font-size:1.4cqw;padding:.7cqw 1.4cqw;display:flex;flex-direction:column;align-items:center;line-height:1.25;border:.25cqw solid transparent}
-.seg button small{font-weight:normal;font-size:1.1cqw;opacity:.85}
+.seg button small{font-weight:normal;font-size:1.1cqw;opacity:.9;text-align:left;margin-top:.3cqw;line-height:1.4}
 .seg button[aria-pressed=true]{background:#11946f;color:#fff;box-shadow:0 .25cqw #076149;border-color:#ffd93b}
 @media (orientation:portrait){.seg{width:41cqw;gap:1cqw}.seg button{flex:1;font-size:1.6cqw;padding:1cqw .6cqw}.seg button small{font-size:1.35cqw}}
 .pronTip{margin-top:1cqw;background:#e9fbf3;color:#087e50;border:.2cqw solid #11946f;border-radius:1.2cqw;padding:.6cqw 1.2cqw;font-size:1.45cqw;font-weight:bold;text-align:center}
@@ -263,7 +263,7 @@ td.c{text-align:center}
   <span id="gradeHint"></span>
  </div>
  <button id="startBtn" class="green">▶ Bắt đầu kiểm tra<small id="startInfo"></small></button>
- <div id="p1Opt" class="seg" hidden><button data-p1="0">📝 Làm đủ 2 phần<small>Giới thiệu + 10 câu</small></button><button data-p1="1">⏩ Bỏ qua phần giới thiệu<small>Chỉ 10 câu hỏi</small></button></div>
+ <div id="p1Opt" class="seg" hidden><button data-p1="0">Tham gia đủ 2 part<small>✅ Part 1: Self-introduce<br>✅ Part 2: Questions</small></button><button data-p1="1">Chỉ tham gia Part 2<small>❌ Part 1: Self-introduce<br>✅ Part 2: Questions</small></button></div>
  <div id="pronTip" class="pronTip" hidden>💡 Lưu ý: Em nhớ đọc các phụ âm Tiếng Anh cho đúng.</div>
  <div id="homeTools">
   <button class="ghost" id="openLog">📋 Sổ kết quả</button>
@@ -686,7 +686,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let srBroken=!SR||(BADBR&&!/iPhone|iPad|iPod/i.test(navigator.userAgent));
 const MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 /* Trên điện thoại, micro không dùng chung được cho nhận diện giọng nói và ghi âm: nhường micro cho nhận diện, chỉ quay hình */
-const splitMic=()=>MOBILE&&SR&&!srBroken;
+const splitMic=()=>MOBILE&&SR&&!srBroken&&!S.sharedMic;
 const isTalk=it=>it.part===1;
 const PR=()=>!!S.practice;
 const qOff=()=>T&&T.items[0]&&isTalk(T.items[0])?0:1;
